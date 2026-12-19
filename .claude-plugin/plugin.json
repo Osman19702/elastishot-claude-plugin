@@ -3,7 +3,7 @@
   "name": "elastishot",
   "displayName": "Elastishot",
   "description": "Runs in Claude Code (needs a terminal and Node.js 20+). Checks what a branch or pull request changed visually against its base, with no baselines to keep; compares two screenshots or page URLs; and names the DOM elements that changed, even when the layout shifted, zoomed or collapsed. Also keeps visual baselines with a JUnit CI gate. Wraps the elastishot CLI from npm.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "Osman Turalioglu",
     "url": "https://github.com/Osman19702"
