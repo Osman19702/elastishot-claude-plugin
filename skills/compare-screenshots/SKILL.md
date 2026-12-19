@@ -83,11 +83,7 @@ The console line prints the pair **name**, not its id, and `<pairId>` appears no
 - Get it from `.pairs[].id` in report.json; `.pairs[].artifacts.report` gives the pair page's path relative to `index.html`.
 - Or pass `--name <slug>` so you know it up front. The id is the name lowercased, with any run of non-alphanumeric characters collapsed to `-`, trimmed, and cut at 80 characters.
 
-**Before you call any pair a pass, read its warnings.** Their codes end the pair's console line (`PASS after  score 100.0%  +0 -0 ~0 >0  warning: PARTIAL_COVERAGE`). This prints their messages, one per line, without the thumbnails (`<runDir>` is the folder of the `report:` line):
-
-```
-node -e "const r=require(require('path').resolve(process.argv[1]));for(const p of r.pairs)for(const w of p.summary?.warnings??[])console.log(p.id,w.code,w.message)" <runDir>/report.json
-```
+**Before you call any pair a pass, read its warnings.** Their codes end the pair's console line (`PASS after  score 100.0%  +0 -0 ~0 >0  warning: PARTIAL_COVERAGE`). The messages are under `summary.warnings` in `<runDir>/pairs/<pairId>/result.json`, where `<runDir>` is the folder of the `report:` line and the pair id is found as described above.
 
 - `PARTIAL_COVERAGE`: rows at the top or bottom of one side have no counterpart on the other and **were not compared**. The message says how many rows, and at which edge.
   - Content added at the very top can still pass at 100% with this warning as its only sign: a bar under about 30 rows tall, or a banner taller than about a tenth of the capture.

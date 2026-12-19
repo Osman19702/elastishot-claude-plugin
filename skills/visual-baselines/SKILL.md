@@ -131,11 +131,7 @@ A run folder at `<outDir>/<runId>` holds:
 - Read `pairs/<pairId>/result.json`, or pull only `.totals`, `.pairs[].id`, `.pairs[].status`, `.pairs[].summary.counts` and `.pairs[].locators.changedLocators`.
 - The console prints the target name, not the pair id. For a `run` pair the id is `<target>--<viewport>`, with both parts lowercased and non-alphanumerics collapsed to `-`; `.pairs[].id` in report.json is the reliable source.
 
-**Check the warnings before trusting a pass.** Their codes end the pair's console line, as in `warning: PARTIAL_COVERAGE`. This prints their messages, one per line, without the thumbnails:
-
-```
-node -e "const r=require(require('path').resolve(process.argv[1]));for(const p of r.pairs)for(const w of p.summary?.warnings??[])console.log(p.id,w.code,w.message)" <runDir>/report.json
-```
+**Check the warnings before trusting a pass.** Their codes end the pair's console line, as in `warning: PARTIAL_COVERAGE`. The messages are under `summary.warnings` in `<runDir>/pairs/<pairId>/result.json`; for a `run` pair the id is `<target>--<viewport>`.
 
 - `PARTIAL_COVERAGE`: rows at the top or bottom of one side have no counterpart on the other and were not compared. The message says how many rows, and at which edge.
   - Content added at the very top can still pass at 100% with this warning as its only sign: a bar under about 30 rows tall, or a banner taller than about a tenth of the capture.
