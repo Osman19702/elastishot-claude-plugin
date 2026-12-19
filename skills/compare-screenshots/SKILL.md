@@ -71,7 +71,7 @@ The counts are added / removed / changed / moved; the arrow lists the top locato
 
 Exit codes:
 
-- **0**: every pair passed. Say plainly that nothing changed visually.
+- **0**: every pair passed. Read the warnings first (below). Only a pass without `PARTIAL_COVERAGE`, `CAPTURE_ERROR_PAGE` or `CAPTURE_REDIRECTED` means nothing changed visually; then say so plainly.
 - **1**: differences found. The run folder is still written.
 - **2**: usage or runtime error, or a pair that failed to capture or compare. stderr always reads `elastishot: <message>`; read it before guessing.
 
@@ -83,7 +83,15 @@ The console line prints the pair **name**, not its id, and `<pairId>` appears no
 - Get it from `.pairs[].id` in report.json; `.pairs[].artifacts.report` gives the pair page's path relative to `index.html`.
 - Or pass `--name <slug>` so you know it up front. The id is the name lowercased, with any run of non-alphanumeric characters collapsed to `-`, trimmed, and cut at 80 characters.
 
-Before trusting a high score on a captured page, check `summary.warnings`:
+**Before you call any pair a pass, read its warnings.** The console line does not print them. This prints every warning of the run, one per line, without the thumbnails (`<runDir>` is the folder of the `report:` line):
+
+```
+node -e "const r=require(require('path').resolve(process.argv[1]));for(const p of r.pairs)for(const w of p.summary?.warnings??[])console.log(p.id,w.code,w.message)" <runDir>/report.json
+```
+
+- `PARTIAL_COVERAGE`: rows at the top or bottom of one side have no counterpart on the other and **were not compared**. The message says how many rows, and at which edge.
+  - In 0.3.0, content added at that edge can pass at 100% with this warning as its only sign. A card added at the end of a dark page is one case; a block taller than about a tenth of the page is another.
+  - So a pass with it is not "no change". Tell the user which edge went uncompared and how many rows, and point them at that pair's `report.html` to look at it.
 - `CAPTURE_ERROR_PAGE`: an error page compares beautifully against another error page.
 - `CAPTURE_REDIRECTED`: the page ended somewhere other than the URL you gave, a sign-in or onboarding gate for one.
 

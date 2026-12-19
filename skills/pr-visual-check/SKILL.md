@@ -60,7 +60,7 @@ Progress goes to stderr: which base was chosen and why, then install, build and 
 
 Exit codes:
 
-- **0**: no visual change. Say so plainly.
+- **0**: no pair failed. Read the warnings before you say nothing changed (see below); only then say so plainly.
 - **1**: the UI changed, or a page is new on the branch. The run folder holds the report.
 - **2**:
   - git, install, build or server trouble;
@@ -78,6 +78,17 @@ The arrow on each line lists the elements with the most pixel evidence. That is 
 - **Details:** read `<runDir>/pairs/<pairId>/result.json`. Do not `cat` report.json: it embeds image thumbnails. `report.json` → `context` names the base and head commits.
 - **For the user to look at:** `<runDir>/index.html`, and per pair `pairs/<pairId>/report.html` with the slider, flip and overlay viewer.
 - **No approve step:** `pr` keeps no baselines, so `approve` refuses pr runs.
+
+**Before you call it a pass, read the warnings.** Neither the console line nor `summary.md` shows them in 0.3.0. This prints every warning of the run, one per line, without the thumbnails:
+
+```
+node -e "const r=require(require('path').resolve(process.argv[1]));for(const p of r.pairs)for(const w of p.summary?.warnings??[])console.log(p.id,w.code,w.message)" <runDir>/report.json
+```
+
+- `PARTIAL_COVERAGE`: rows at the top or bottom of one side have no counterpart on the other and were not compared. The message says how many rows, and at which edge.
+  - The branch may have added content exactly there. In 0.3.0 such a page can pass at 100% with this warning as its only sign: a card added at the end of a dark page did, while the same change on the light page failed.
+  - Report the page as not checked at that edge, with the row count, and point at that pair's `report.html`.
+- `CAPTURE_ERROR_PAGE` or `CAPTURE_REDIRECTED`: a side was an error page, or ended at another URL. Such a pass says nothing about the real page.
 
 ## In CI (GitHub Actions)
 
@@ -113,3 +124,4 @@ The action installs Chromium, runs the check, uploads the report and links it fr
 - Put a dependency install on the head side by hand: the working tree is the one running elastishot. `install` as a plain string runs in the base worktree only.
 - Use it to compare two deployed environments: use `/elastishot:compare-screenshots` with two URLs, or baselines with `/elastishot:visual-baselines`.
 - Read a high similarity as "no change" without looking at the locator list: one changed word in a price is a small region with a name.
+- Report exit 0 as "no change" while a pair carries `PARTIAL_COVERAGE`: part of that page was never compared.

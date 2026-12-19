@@ -106,7 +106,7 @@ Keep the exact version. This skill documents the 0.3.0 flags, exit codes and def
 
 ## Exit codes
 
-- **0**: every pair passed. Also a `run --update` whose only non-passing pairs were baselines it just wrote, and a `run --update --force`.
+- **0**: every pair passed. Also a `run --update` whose only non-passing pairs were baselines it just wrote, and a `run --update --force`. Read the warnings before you report a clean pass (see Output): a pass with `PARTIAL_COVERAGE` left part of a page uncompared.
 - **1**: at least one pair failed, or a target had no baseline and `--update` was not passed. All reports are still written.
 - **2**: usage or runtime error, **including a run where some pair errored** (`totals.errors > 0`) while the others succeeded.
 
@@ -131,7 +131,15 @@ A run folder at `<outDir>/<runId>` holds:
 - Read `pairs/<pairId>/result.json`, or pull only `.totals`, `.pairs[].id`, `.pairs[].status`, `.pairs[].summary.counts` and `.pairs[].locators.changedLocators`.
 - The console prints the target name, not the pair id. For a `run` pair the id is `<target>--<viewport>`, with both parts lowercased and non-alphanumerics collapsed to `-`; `.pairs[].id` in report.json is the reliable source.
 
-Check `summary.warnings` before trusting a pass:
+**Check the warnings before trusting a pass.** The console line does not print them. This prints every warning of the run, one per line, without the thumbnails:
+
+```
+node -e "const r=require(require('path').resolve(process.argv[1]));for(const p of r.pairs)for(const w of p.summary?.warnings??[])console.log(p.id,w.code,w.message)" <runDir>/report.json
+```
+
+- `PARTIAL_COVERAGE`: rows at the top or bottom of one side have no counterpart on the other and were not compared. The message says how many rows, and at which edge.
+  - In 0.3.0, content added at that edge can pass at 100% with this warning as its only sign: a card added at the end of a dark page, or a block taller than about a tenth of the page.
+  - Report it with the pass: which target and viewport, which edge, how many rows. Point at that pair's `report.html`, and do not call the run clean.
 - `CAPTURE_ERROR_PAGE`: the capture was an error page.
 - `CAPTURE_REDIRECTED`: the page ended at another URL.
 - `IGNORE_UNRESOLVED`: an `ignore` locator matched nothing in either element map. Use test ids, ids or role locators, or `capture.mask` for other CSS selectors.
