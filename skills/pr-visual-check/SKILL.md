@@ -79,11 +79,7 @@ The arrow on each line lists the elements with the most pixel evidence. That is 
 - **For the user to look at:** `<runDir>/index.html`, and per pair `pairs/<pairId>/report.html` with the slider, flip and overlay viewer.
 - **No approve step:** `pr` keeps no baselines, so `approve` refuses pr runs.
 
-**Before you call it a pass, read the warnings.** Their codes end the pair's console line, and `summary.md` keeps a pass with `PARTIAL_COVERAGE`, `CAPTURE_ERROR_PAGE` or `CAPTURE_REDIRECTED` in its main table, with the message. This prints every message of the run, one per line, without the thumbnails:
-
-```
-node -e "const r=require(require('path').resolve(process.argv[1]));for(const p of r.pairs)for(const w of p.summary?.warnings??[])console.log(p.id,w.code,w.message)" <runDir>/report.json
-```
+**Before you call it a pass, read the warnings.** Their codes end the pair's console line. `summary.md` in the run folder keeps a pass with `PARTIAL_COVERAGE`, `CAPTURE_ERROR_PAGE` or `CAPTURE_REDIRECTED` in its main table, and lists the messages under it. Every pair's messages are also under `summary.warnings` in its `pairs/<pairId>/result.json`.
 
 - `PARTIAL_COVERAGE`: rows at the top or bottom of one side have no counterpart on the other and were not compared. The message says how many rows, and at which edge.
   - The branch may have added content exactly there. A bar under about 30 rows tall, or a banner taller than about a tenth of the capture, added at the very top can still pass at 100% with this warning as its only sign.
@@ -106,7 +102,7 @@ jobs:
       - uses: Osman19702/elastishot-action@v0.4
 ```
 
-The action installs Chromium, runs the check, uploads the report and links it from the job summary. A visual change is a notice unless `fail-on-diff: true` is set. Without the action: `npx playwright install --with-deps chromium`, then `npx elastishot@0.4.0 pr --junit --out .elastishot/pr`, then upload that folder.
+The action installs Chromium, runs the check, uploads the report and links it from the job summary. A visual change is a notice unless `fail-on-diff: true` is set. Without the action, install Playwright's Chromium on the runner first, then run `npx elastishot@0.4.0 pr --junit --out .elastishot/pr` and upload that folder.
 
 ## When something fails
 
