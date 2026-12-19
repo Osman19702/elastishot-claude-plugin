@@ -22,12 +22,12 @@ This repository is the plugin's source. The directory listing and the `elastisho
 ## Requirements
 
 - **Claude Code**, with a terminal.
-- **Node.js 20 or newer.** `npx elastishot@0.3.0` fetches the package on first use (about 16 MB, no native compile step).
+- **Node.js 20 or newer.** `npx elastishot@0.4.0` fetches the package on first use (about 16 MB, no native compile step).
 - **Playwright, for pages.** Comparing two image files needs no browser. Capturing a page does:
   ```
   npm install -D playwright && npx playwright install chromium
   ```
-- **Built against elastishot 0.3.0, pinned exactly.** The flags, defaults and exit codes below are that contract, which is why the skills invoke `npx elastishot@0.3.0` rather than bare `npx elastishot`. A newer elastishot reaches plugin users only through a new plugin version, never silently.
+- **Built against elastishot 0.4.0, pinned exactly.** The flags, defaults and exit codes below are that contract, which is why the skills invoke `npx elastishot@0.4.0` rather than bare `npx elastishot`. A newer elastishot reaches plugin users only through a new plugin version, never silently.
 
 ## What you get
 
@@ -43,8 +43,8 @@ What did this branch, pull request or uncommitted change do to the UI?
 There are no baselines to keep. It needs a git repository and a small `elastishot.config.mjs` listing the pages.
 
 ```
-npx elastishot@0.3.0 pr
-npx elastishot@0.3.0 pr --base origin/release
+npx elastishot@0.4.0 pr
+npx elastishot@0.4.0 pr --base origin/release
 ```
 
 Ask Claude things like:
@@ -61,8 +61,8 @@ In CI it pairs with the [elastishot-action](https://github.com/Osman19702/elasti
 One-shot comparison of two images or two URLs. No baselines needed.
 
 ```
-npx elastishot@0.3.0 compare before.png after.png
-npx elastishot@0.3.0 compare https://staging.example.com/ https://example.com/ --full-page
+npx elastishot@0.4.0 compare before.png after.png
+npx elastishot@0.4.0 compare https://staging.example.com/ https://example.com/ --full-page
 ```
 
 Ask Claude things like:
@@ -78,9 +78,9 @@ Each pair gets a line with a similarity score, the added/removed/changed/moved c
 The config-driven suite: baselines per target and viewport for deployed pages, a CI gate, and approving an intentional redesign.
 
 ```
-npx elastishot@0.3.0 run --update      # bootstrap the baselines
-npx elastishot@0.3.0 run --junit       # the CI check
-npx elastishot@0.3.0 approve home      # accept a redesign as the new reference
+npx elastishot@0.4.0 run --update      # bootstrap the baselines
+npx elastishot@0.4.0 run --junit       # the CI check
+npx elastishot@0.4.0 approve home      # accept a redesign as the new reference
 ```
 
 Ask Claude things like:
@@ -93,7 +93,7 @@ Ask Claude things like:
 
 The plugin ships no code and runs nothing on its own. Everything happens through the commands above, which Claude runs in your terminal:
 
-- `npx elastishot@0.3.0` downloads the `elastishot` package from the public npm registry on first use and caches it; later runs do not download it again.
+- `npx elastishot@0.4.0` downloads the `elastishot` package from the public npm registry on first use and caches it; later runs do not download it again.
 - For pages, Playwright launches a local Chromium that loads only the URLs you pass, or the pages `pr` serves on this machine. Installing Playwright and its browser is a separate, explicit step (see Requirements).
 - `pr` runs git (a temporary worktree of the base commit, removed afterwards) and the install, build and serve commands in your project's config.
 - The elastishot CLI has no telemetry and contacts only the URLs you pass it. Reports, baselines and run folders are written locally, under your project.
