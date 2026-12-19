@@ -14,7 +14,7 @@ Run `node --version`. Without a shell, or with Node.js older than 20, the compar
 
 ## Prerequisites
 
-- Node.js 20 or newer. `npx elastishot@0.3.0` fetches the package on first use (about 16 MB, pure JS plus a WASM build, no native compile step).
+- Node.js 20 or newer. `npx elastishot@0.4.0` fetches the package on first use (about 16 MB, pure JS plus a WASM build, no native compile step).
 - **Playwright is needed only when a side is a page URL**: a page you want captured, not an image file or an image URL. Install it in the project:
   `npm install -D playwright && npx playwright install chromium`
   Without it a page capture fails with `E_CAPTURE` and exit 2. Comparing two local images needs no browser at all.
@@ -25,16 +25,16 @@ Run `node --version`. Without a shell, or with Node.js older than 20, the compar
 Two local images, the offline path:
 
 ```
-npx elastishot@0.3.0 compare before.png after.png
+npx elastishot@0.4.0 compare before.png after.png
 ```
 
 Two live pages:
 
 ```
-npx elastishot@0.3.0 compare https://staging.example.com/ https://example.com/ --full-page
+npx elastishot@0.4.0 compare https://staging.example.com/ https://example.com/ --full-page
 ```
 
-The exact version is deliberate. This skill documents the 0.3.0 flags, exit codes and defaults, and bare `npx elastishot` would silently pick up a newer contract.
+The exact version is deliberate. This skill documents the 0.4.0 flags, exit codes and defaults, and bare `npx elastishot` would silently pick up a newer contract.
 
 Each side may independently be a PNG or JPEG file, an image URL, a page URL, or a baseline/snapshot folder. **PNG and JPEG only**: SVG, WebP, AVIF and PDF fail with `E_DECODE`, exit 2. Exactly two positionals; a third is a usage error.
 
@@ -83,14 +83,14 @@ The console line prints the pair **name**, not its id, and `<pairId>` appears no
 - Get it from `.pairs[].id` in report.json; `.pairs[].artifacts.report` gives the pair page's path relative to `index.html`.
 - Or pass `--name <slug>` so you know it up front. The id is the name lowercased, with any run of non-alphanumeric characters collapsed to `-`, trimmed, and cut at 80 characters.
 
-**Before you call any pair a pass, read its warnings.** The console line does not print them. This prints every warning of the run, one per line, without the thumbnails (`<runDir>` is the folder of the `report:` line):
+**Before you call any pair a pass, read its warnings.** Their codes end the pair's console line (`PASS after  score 100.0%  +0 -0 ~0 >0  warning: PARTIAL_COVERAGE`). This prints their messages, one per line, without the thumbnails (`<runDir>` is the folder of the `report:` line):
 
 ```
 node -e "const r=require(require('path').resolve(process.argv[1]));for(const p of r.pairs)for(const w of p.summary?.warnings??[])console.log(p.id,w.code,w.message)" <runDir>/report.json
 ```
 
 - `PARTIAL_COVERAGE`: rows at the top or bottom of one side have no counterpart on the other and **were not compared**. The message says how many rows, and at which edge.
-  - In 0.3.0, content added at that edge can pass at 100% with this warning as its only sign. A card added at the end of a dark page is one case; a block taller than about a tenth of the page is another.
+  - Content added at the very top can still pass at 100% with this warning as its only sign: a bar under about 30 rows tall, or a banner taller than about a tenth of the capture.
   - So a pass with it is not "no change". Tell the user which edge went uncompared and how many rows, and point them at that pair's `report.html` to look at it.
 - `CAPTURE_ERROR_PAGE`: an error page compares beautifully against another error page.
 - `CAPTURE_REDIRECTED`: the page ended somewhere other than the URL you gave, a sign-in or onboarding gate for one.

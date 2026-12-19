@@ -75,18 +75,18 @@ A target's `expect` is a selector the ready page must show. Without it, the capt
 
 | Goal | Command |
 | --- | --- |
-| Bootstrap, first run | `npx elastishot@0.3.0 run --update` |
-| Regular check | `npx elastishot@0.3.0 run` |
-| Only some targets | `npx elastishot@0.3.0 run home pricing/desktop` |
-| Same targets against a local build | `npx elastishot@0.3.0 run --base-url http://127.0.0.1:4173/` |
-| CI | `npx elastishot@0.3.0 run --junit` |
-| Accept an intentional redesign of one target | `npx elastishot@0.3.0 approve <target>` |
-| Accept every difference of the last run | `npx elastishot@0.3.0 approve --all` |
-| Re-baseline everything that differs, in one go | `npx elastishot@0.3.0 run --update --force` |
-| One-off baseline for a single page | `npx elastishot@0.3.0 snapshot <url> --name landing --viewport mobile` |
-| Re-render reports from a finished run | `npx elastishot@0.3.0 report <runDir>` |
+| Bootstrap, first run | `npx elastishot@0.4.0 run --update` |
+| Regular check | `npx elastishot@0.4.0 run` |
+| Only some targets | `npx elastishot@0.4.0 run home pricing/desktop` |
+| Same targets against a local build | `npx elastishot@0.4.0 run --base-url http://127.0.0.1:4173/` |
+| CI | `npx elastishot@0.4.0 run --junit` |
+| Accept an intentional redesign of one target | `npx elastishot@0.4.0 approve <target>` |
+| Accept every difference of the last run | `npx elastishot@0.4.0 approve --all` |
+| Re-baseline everything that differs, in one go | `npx elastishot@0.4.0 run --update --force` |
+| One-off baseline for a single page | `npx elastishot@0.4.0 snapshot <url> --name landing --viewport mobile` |
+| Re-render reports from a finished run | `npx elastishot@0.4.0 report <runDir>` |
 
-Keep the exact version. This skill documents the 0.3.0 flags, exit codes and defaults. Bare `npx elastishot` resolves whatever is newest on npm, and a newer engine can move scores enough to make stored baselines fail against a contract you did not choose.
+Keep the exact version. This skill documents the 0.4.0 flags, exit codes and defaults. Bare `npx elastishot` resolves whatever is newest on npm, and a newer engine can move scores enough to make stored baselines fail against a contract you did not choose.
 
 `run --update` writes only the **missing** baselines. Adding `--force` also replaces the ones that differ: those pairs keep their diff in the report with the reason "baseline replaced", and the run exits 0. Prefer `approve <target>` when only some changes are intended. An unknown target name exits 2 and lists the configured names.
 
@@ -123,7 +123,7 @@ A run folder at `<outDir>/<runId>` holds:
 
 **In CI:**
 1. Start the app, or serve the built output, and wait for its port.
-2. Run `npx elastishot@0.3.0 run --junit`.
+2. Run `npx elastishot@0.4.0 run --junit`.
 3. Let the reporter pick up `junit.xml`.
 4. Upload the run folder as an artifact so the HTML report survives. `index.html` carries inline thumbnails but links into `pairs/`, so upload the whole folder, or add `--single-file` if a single attachable page matters more than size.
 
@@ -131,14 +131,14 @@ A run folder at `<outDir>/<runId>` holds:
 - Read `pairs/<pairId>/result.json`, or pull only `.totals`, `.pairs[].id`, `.pairs[].status`, `.pairs[].summary.counts` and `.pairs[].locators.changedLocators`.
 - The console prints the target name, not the pair id. For a `run` pair the id is `<target>--<viewport>`, with both parts lowercased and non-alphanumerics collapsed to `-`; `.pairs[].id` in report.json is the reliable source.
 
-**Check the warnings before trusting a pass.** The console line does not print them. This prints every warning of the run, one per line, without the thumbnails:
+**Check the warnings before trusting a pass.** Their codes end the pair's console line, as in `warning: PARTIAL_COVERAGE`. This prints their messages, one per line, without the thumbnails:
 
 ```
 node -e "const r=require(require('path').resolve(process.argv[1]));for(const p of r.pairs)for(const w of p.summary?.warnings??[])console.log(p.id,w.code,w.message)" <runDir>/report.json
 ```
 
 - `PARTIAL_COVERAGE`: rows at the top or bottom of one side have no counterpart on the other and were not compared. The message says how many rows, and at which edge.
-  - In 0.3.0, content added at that edge can pass at 100% with this warning as its only sign: a card added at the end of a dark page, or a block taller than about a tenth of the page.
+  - Content added at the very top can still pass at 100% with this warning as its only sign: a bar under about 30 rows tall, or a banner taller than about a tenth of the capture.
   - Report it with the pass: which target and viewport, which edge, how many rows. Point at that pair's `report.html`, and do not call the run clean.
 - `CAPTURE_ERROR_PAGE`: the capture was an error page.
 - `CAPTURE_REDIRECTED`: the page ended at another URL.
