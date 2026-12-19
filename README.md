@@ -103,7 +103,7 @@ The plugin ships no code and runs nothing on its own. Everything happens through
 
 | Code | Meaning |
 | --- | --- |
-| 0 | No differences above the threshold |
+| 0 | No pair failed. The skills still read the warnings first: a pass with `PARTIAL_COVERAGE` left part of a page uncompared, and is not reported as "no change" |
 | 1 | Differences found (or, for `pr`, a page the base does not have): the reports are still written |
 | 2 | Usage or runtime error (missing Playwright, unreadable input, capture timeout, a base that could not be served) |
 
